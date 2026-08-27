@@ -1,3 +1,5 @@
+"""Django application configuration for the newsroom app."""
+
 from django.apps import AppConfig
 
 

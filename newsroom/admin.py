@@ -1,3 +1,5 @@
+"""Admin registrations and model-admin customizations for newsroom data."""
+
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
