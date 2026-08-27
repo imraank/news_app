@@ -1,0 +1,17 @@
+{% extends 'newsroom/base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+  <div class="panel">
+    <h1>Create an account</h1>
+    <p class="muted">Choose the role you want to test: reader, journalist, or editor.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Register</button>
+    </form>
+    <p class="muted">
+      Already have an account?
+      <a href="{% url 'login' %}">Login instead.</a>
+    </p>
+  </div>
+{% endblock %}

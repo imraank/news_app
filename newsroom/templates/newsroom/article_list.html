@@ -1,0 +1,44 @@
+{% extends 'newsroom/base.html' %}
+{% block title %}Articles{% endblock %}
+{% block content %}
+  <section class="panel">
+    <span class="badge">{{ user.get_role_display }}</span>
+    <h1>{{ dashboard_title }}</h1>
+    <p>{{ dashboard_summary }}</p>
+    <p class="muted">{{ dashboard_count_label }}: {{ dashboard_count }}</p>
+    <div class="actions">
+      {% if user.is_journalist %}
+        <a class="button" href="{% url 'article-create' %}">New Article</a>
+        <a class="button secondary" href="{% url 'newsletter-create' %}">New Newsletter</a>
+      {% elif user.is_editor %}
+        <a class="button" href="{% url 'article-review' %}">Review Articles</a>
+        <a class="button secondary" href="{% url 'newsletter-create' %}">New Newsletter</a>
+        <a class="button secondary" href="{% url 'publisher-create' %}">New Publisher</a>
+      {% else %}
+        <a class="button" href="{% url 'newsletter-list' %}">Browse Newsletters</a>
+        <a class="button secondary" href="{% url 'subscription-manage' %}">Manage Subscriptions</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <h2>Articles</h2>
+  {% for article in articles %}
+    <article>
+      <h2><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h2>
+      <p class="muted">
+        By {{ article.author }}{% if article.publisher %} for {{ article.publisher }}{% endif %}
+        on {{ article.created_at|date:"Y-m-d H:i" }}
+        {% if not article.approved %} · Awaiting approval{% endif %}
+      </p>
+      <p>{{ article.content|truncatewords:35 }}</p>
+      {% if user.is_editor or article.author_id == user.id %}
+        <div class="actions">
+          <a class="button secondary" href="{% url 'article-update' article.pk %}">Edit</a>
+          <a class="button danger" href="{% url 'article-delete' article.pk %}">Delete</a>
+        </div>
+      {% endif %}
+    </article>
+  {% empty %}
+    <p>No articles are available.</p>
+  {% endfor %}
+{% endblock %}

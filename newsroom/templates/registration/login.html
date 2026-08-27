@@ -1,0 +1,16 @@
+{% extends 'newsroom/base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+  <div class="panel">
+    <h1>Login</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Login</button>
+    </form>
+    <p class="muted">
+      Need an account?
+      <a href="{% url 'register' %}">Register as a reader, journalist, or editor.</a>
+    </p>
+  </div>
+{% endblock %}

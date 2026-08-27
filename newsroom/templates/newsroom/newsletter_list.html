@@ -1,0 +1,23 @@
+{% extends 'newsroom/base.html' %}
+{% block title %}Newsletters{% endblock %}
+{% block content %}
+  <h1>Newsletters</h1>
+  {% if user.is_journalist or user.is_editor %}
+    <p><a class="button" href="{% url 'newsletter-create' %}">New Newsletter</a></p>
+  {% endif %}
+  {% for newsletter in newsletters %}
+    <article>
+      <h2><a href="{% url 'newsletter-detail' newsletter.pk %}">{{ newsletter.title }}</a></h2>
+      <p class="muted">By {{ newsletter.author }} on {{ newsletter.created_at|date:"Y-m-d H:i" }}</p>
+      <p>{{ newsletter.description }}</p>
+      {% if user.is_editor or newsletter.author_id == user.id %}
+        <div class="actions">
+          <a class="button secondary" href="{% url 'newsletter-update' newsletter.pk %}">Edit</a>
+          <a class="button danger" href="{% url 'newsletter-delete' newsletter.pk %}">Delete</a>
+        </div>
+      {% endif %}
+    </article>
+  {% empty %}
+    <p>No newsletters are available.</p>
+  {% endfor %}
+{% endblock %}

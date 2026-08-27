@@ -1,0 +1,12 @@
+{% extends 'newsroom/base.html' %}
+{% block title %}Approve Article{% endblock %}
+{% block content %}
+  <div class="panel">
+    <h1>Approve Article</h1>
+    <p>Approve “{{ article.title }}” and notify subscribers?</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit">Approve</button>
+    </form>
+  </div>
+{% endblock %}

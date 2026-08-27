@@ -1,0 +1,15 @@
+{% extends 'newsroom/base.html' %}
+{% block title %}Review Articles{% endblock %}
+{% block content %}
+  <h1>Review Articles</h1>
+  {% for article in articles %}
+    <article>
+      <h2>{{ article.title }}</h2>
+      <p class="muted">By {{ article.author }}{% if article.publisher %} for {{ article.publisher }}{% endif %}</p>
+      <p>{{ article.content|truncatewords:45 }}</p>
+      <a class="button" href="{% url 'article-approve' article.pk %}">Approve</a>
+    </article>
+  {% empty %}
+    <p>No articles are waiting for approval.</p>
+  {% endfor %}
+{% endblock %}

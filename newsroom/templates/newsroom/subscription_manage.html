@@ -1,0 +1,50 @@
+{% extends 'newsroom/base.html' %}
+{% block title %}Subscriptions{% endblock %}
+{% block content %}
+  <div class="panel">
+    <span class="badge">{{ user.get_role_display }}</span>
+    <h1>Subscriptions</h1>
+    <form method="post">
+      {% csrf_token %}
+      <h2>Publishers</h2>
+      <ul class="choice-list">
+        {% for publisher in publishers %}
+          <li>
+            <label>
+              <input
+                type="checkbox"
+                name="publishers"
+                value="{{ publisher.pk }}"
+                {% if publisher in user.publisher_subscriptions.all %}checked{% endif %}
+              >
+              {{ publisher.name }}
+            </label>
+          </li>
+        {% empty %}
+          <li class="muted">No publishers are available.</li>
+        {% endfor %}
+      </ul>
+
+      <h2>Journalists</h2>
+      <ul class="choice-list">
+        {% for journalist in journalists %}
+          <li>
+            <label>
+              <input
+                type="checkbox"
+                name="journalists"
+                value="{{ journalist.pk }}"
+                {% if journalist in user.journalist_subscriptions.all %}checked{% endif %}
+              >
+              {{ journalist }}
+            </label>
+          </li>
+        {% empty %}
+          <li class="muted">No journalists are available.</li>
+        {% endfor %}
+      </ul>
+
+      <button type="submit">Save Subscriptions</button>
+    </form>
+  </div>
+{% endblock %}

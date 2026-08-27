@@ -1,0 +1,18 @@
+{% extends 'newsroom/base.html' %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block content %}
+  <article>
+    <h1>{{ article.title }}</h1>
+    <p class="muted">
+      By {{ article.author }}{% if article.publisher %} for {{ article.publisher }}{% endif %}
+      on {{ article.created_at|date:"Y-m-d H:i" }}
+    </p>
+    <p>{{ article.content|linebreaks }}</p>
+    {% if user.is_editor or article.author_id == user.id %}
+      <div class="actions">
+        <a class="button secondary" href="{% url 'article-update' article.pk %}">Edit</a>
+        <a class="button danger" href="{% url 'article-delete' article.pk %}">Delete</a>
+      </div>
+    {% endif %}
+  </article>
+{% endblock %}
