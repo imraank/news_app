@@ -282,6 +282,36 @@ class RegistrationViewTests(APITestCase):
         self.assertContains(response, 'New Newsletter')
         self.assertNotContains(response, 'New Article')
 
+    def test_role_groups_have_required_permissions(self):
+        """Role groups are created with permissions required by the brief."""
+
+        expected_permissions = {
+            'Reader': {'view_article', 'view_newsletter'},
+            'Editor': {
+                'view_article',
+                'change_article',
+                'delete_article',
+                'view_newsletter',
+                'change_newsletter',
+                'delete_newsletter',
+            },
+            'Journalist': {
+                'add_article',
+                'view_article',
+                'change_article',
+                'delete_article',
+                'add_newsletter',
+                'view_newsletter',
+                'change_newsletter',
+                'delete_newsletter',
+            },
+        }
+
+        for group_name, codenames in expected_permissions.items():
+            group = Group.objects.get(name=group_name)
+            actual_codenames = set(group.permissions.values_list('codename', flat=True))
+            self.assertTrue(codenames.issubset(actual_codenames))
+
 
 class WebWorkflowTests(APITestCase):
     """Exercise role-specific web management workflows."""
