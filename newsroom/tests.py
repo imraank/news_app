@@ -356,6 +356,43 @@ class WebWorkflowTests(APITestCase):
         self.assertRedirects(response, reverse('article-list'))
         self.assertFalse(Article.objects.filter(pk=self.article.pk).exists())
 
+    def test_journalist_can_get_and_create_article(self):
+        """Journalists can open and submit the article creation form."""
+
+        self.client.force_login(self.journalist)
+
+        response = self.client.get(reverse('article-create'))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertContains(response, 'New article')
+        self.assertContains(response, 'name="title"')
+        self.assertContains(response, 'name="content"')
+        self.assertContains(response, 'name="publisher"')
+
+        response = self.client.post(
+            reverse('article-create'),
+            {
+                'title': 'Created from web',
+                'content': 'A journalist submitted this through the browser.',
+                'publisher': self.publisher.pk,
+            },
+        )
+
+        article = Article.objects.get(title='Created from web')
+        self.assertRedirects(response, reverse('article-detail', kwargs={'pk': article.pk}))
+        self.assertEqual(article.author, self.journalist)
+        self.assertEqual(article.publisher, self.publisher)
+        self.assertFalse(article.approved)
+
+    def test_reader_cannot_open_article_create_form(self):
+        """Readers are redirected away from article creation."""
+
+        self.client.force_login(self.reader)
+
+        response = self.client.get(reverse('article-create'))
+
+        self.assertRedirects(response, reverse('article-list'))
+        self.assertFalse(Article.objects.filter(title='Created from web').exists())
+
     def test_journalist_cannot_manage_another_journalists_article(self):
         """Journalists cannot manage articles created by another journalist."""
 
@@ -371,6 +408,35 @@ class WebWorkflowTests(APITestCase):
 
         self.other_article.refresh_from_db()
         self.assertEqual(self.other_article.title, 'Other article')
+
+    def test_journalist_can_get_and_create_newsletter(self):
+        """Journalists can open and submit the newsletter creation form."""
+
+        self.client.force_login(self.journalist)
+
+        response = self.client.get(reverse('newsletter-create'))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertContains(response, 'New newsletter')
+        self.assertContains(response, 'name="title"')
+        self.assertContains(response, 'name="description"')
+        self.assertContains(response, 'name="articles"')
+
+        response = self.client.post(
+            reverse('newsletter-create'),
+            {
+                'title': 'Web newsletter',
+                'description': 'Created through the browser.',
+                'articles': [self.article.pk],
+            },
+        )
+
+        newsletter = Newsletter.objects.get(title='Web newsletter')
+        self.assertRedirects(
+            response,
+            reverse('newsletter-detail', kwargs={'pk': newsletter.pk}),
+        )
+        self.assertEqual(newsletter.author, self.journalist)
+        self.assertEqual(list(newsletter.articles.all()), [self.article])
 
     def test_editor_can_edit_and_delete_any_newsletter(self):
         """Editors can manage newsletters regardless of author."""
@@ -419,6 +485,32 @@ class WebWorkflowTests(APITestCase):
         publisher = Publisher.objects.get(name='City Desk')
         self.assertTrue(publisher.editors.filter(pk=self.editor.pk).exists())
         self.assertTrue(publisher.journalists.filter(pk=self.journalist.pk).exists())
+
+    @patch('newsroom.signals.requests.post')
+    @patch('newsroom.signals.send_mail')
+    def test_editor_can_review_and_approve_article(self, mock_mail, mock_post):
+        """Editors can review pending articles and approve them from the web UI."""
+
+        pending = Article.objects.create(
+            title='Needs review',
+            content='Pending browser approval.',
+            author=self.journalist,
+            publisher=self.publisher,
+        )
+        self.client.force_login(self.editor)
+
+        response = self.client.get(reverse('article-review'))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertContains(response, pending.title)
+
+        response = self.client.post(reverse('article-approve', kwargs={'pk': pending.pk}))
+
+        self.assertRedirects(response, reverse('article-review'))
+        pending.refresh_from_db()
+        self.assertTrue(pending.approved)
+        self.assertEqual(pending.approved_by, self.editor)
+        mock_mail.assert_not_called()
+        mock_post.assert_called_once()
 
     def test_reader_can_subscribe_to_publisher_and_journalist(self):
         """Readers can manage publisher and journalist subscriptions."""

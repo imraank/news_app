@@ -49,13 +49,18 @@ class ArticleForm(forms.ModelForm):
         if user and user.is_journalist():
             self.fields['publisher'].queryset = user.publisher_affiliations.all()
 
+    def clean(self):
+        """Attach the current journalist before model validation runs."""
+
+        cleaned_data = super().clean()
+        if self.user and not self.instance.author_id:
+            self.instance.author = self.user
+        return cleaned_data
+
     def save(self, commit=True):
-        """Attach the current journalist before validating and saving."""
+        """Save the article after form and model validation have passed."""
 
         article = super().save(commit=False)
-        if self.user and not article.author_id:
-            article.author = self.user
-        article.full_clean()
         if commit:
             article.save()
         return article
@@ -113,13 +118,18 @@ class NewsletterForm(forms.ModelForm):
         self.user = user
         self.fields['articles'].queryset = Article.objects.filter(approved=True)
 
+    def clean(self):
+        """Attach the current creator before model validation runs."""
+
+        cleaned_data = super().clean()
+        if self.user and not self.instance.author_id:
+            self.instance.author = self.user
+        return cleaned_data
+
     def save(self, commit=True):
-        """Attach the current creator before validating and saving."""
+        """Save the newsletter after form and model validation have passed."""
 
         newsletter = super().save(commit=False)
-        if self.user and not newsletter.author_id:
-            newsletter.author = self.user
-        newsletter.full_clean()
         if commit:
             newsletter.save()
             self.save_m2m()
